@@ -1091,6 +1091,19 @@ body{--xwire:rgba(30,40,30,.55)}
 .xmas .donate b,.xmas .donate p{text-shadow:-1px -1px 0 #FFF7E8,1px -1px 0 #FFF7E8,-1px 1px 0 #FFF7E8,1px 1px 0 #FFF7E8,0 0 6px rgba(255,247,232,.9)}
 .xmas .donate b{color:#5A1A0A}
 .xmas .donate p{color:#3A220E;font-weight:600}
+
+/* Pantalla de actualización: novedades en tarjetas */
+.upd{background:radial-gradient(90% 50% at 50% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),var(--bg)}
+.upd .box{background:transparent;padding:0;max-width:460px}
+.upd .uh{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 10px}
+.upd .uh b{margin:0;font-family:Sora,Manrope,sans-serif;font-size:1.05rem}
+.upd .uh em{font-style:normal;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:999px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.upd .ulist{display:flex;flex-direction:column;gap:8px}
+.upd .un{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-align:left;animation:uIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes uIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.upd .un .ui{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:21px;background:color-mix(in srgb,var(--uc) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--uc) 35%,transparent)}
+.upd .un b{display:block;font-size:15px;line-height:1.3;margin:1px 0 2px}
+.upd .un div span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -4584,13 +4597,20 @@ window.nxOnUpdate = info => {
     const mine = +(native('versionCode')||0);
     if(!info || !info.code || !mine || +info.code<=mine) return;
     if(!info.obligatoria && store.get('skipUpd',0)===+info.code) return;
-    const nov=(info.novedades||[]).map(n=>`<li>${esc(n)}</li>`).join('');
+    const UPD_COL=['#7C5CFF','#12B5CB','#F59E0B','#E5384B','#22C55E','#EC4899','#3B82F6','#F97316'];
+    const items=(info.novedades||[]).map(n=>String(n).trim()).filter(Boolean);
+    const nov=items.map((n,i)=>{
+      const m=n.match(/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})[️‍\p{Extended_Pictographic}\p{Emoji_Modifier}]*)\s*(.*)$/u);
+      const ic=m?m[1]:'✨', rest=m?m[2]:n, k=rest.indexOf(':');
+      const t=k>0&&k<48?rest.slice(0,k):rest, d=k>0&&k<48?rest.slice(k+1).trim():'';
+      return `<div class="un" style="--uc:${UPD_COL[i%UPD_COL.length]};animation-delay:${Math.min(i,10)*60}ms"><span class="ui">${esc(ic)}</span><div><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</div></div>`;
+    }).join('');
     const IC_DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
     $('upd').innerHTML = `<img src="${document.querySelector('.top img')?document.querySelector('.top img').src:''}" alt="">
       <h1>${info.obligatoria?'Actualización obligatoria':'Nueva versión disponible'}</h1>
       <div class="ver">V${esc(info.version||'')}</div>
       <div class="mine">Tu versión: V${esc(native('version')||'')}</div>
-      <div class="box"><b>Novedades de esta versión</b>${nov?`<ul>${nov}</ul>`:'<p style="text-align:left;margin:0">Mejoras y correcciones.</p>'}</div>
+      <div class="box"><div class="uh"><b>Novedades de esta versión</b>${items.length?`<em>${items.length}</em>`:''}</div>${nov?`<div class="ulist">${nov}</div>`:'<p style="text-align:left;margin:0">Mejoras y correcciones.</p>'}</div>
       <div class="acts"><div class="pbar" id="updBar"><i></i></div><div class="pmsg" id="updMsg"></div><button class="btn" id="updGo">${IC_DL}Actualizar ahora</button><button class="btn web" id="updWeb">Descargar desde la página web</button>${info.obligatoria?'':'<button class="btn ghost" id="updLater">Más tarde</button>'}</div>`;
     $('updWeb').onclick = () => native('openUrl', `https://github.com/${UPDATE_REPO}/releases/latest`);
     $('upd').classList.add('on'); $('upd').dataset.forced = info.obligatoria?'1':'';

@@ -1,23 +1,18 @@
 Versión: 1.8.9
-- Logo e ícono navideños durante las fiestas
-- Mensaje de "¡Feliz Navidad!" y "¡Feliz Año Nuevo!" con el nombre de tu país
-- Tu resumen del año: tus canciones y artistas más escuchados de 2026
-- La app ya no se agranda por accidente con dos dedos (se puede activar en Ajustes → Más)
-- Decoración de Navidad: luces, nieve, gorro de Santa en el logo, árbol de Navidad en Ajustes y colores navideños (del 1 de diciembre al 6 de enero)
-- Ordena las pestañas como quieras desde Ajustes
-- Eliminado recientemente: selecciona varios, Seleccionar todo, Restaurar todo y Borrar todo
-- Arreglado: la música no volvía a sonar después de una pausa larga
-- Arreglado: el video se ponía negro al ocultar los botones
-- Nueva pestaña de Álbumes
-- Tu resumen musical: tus canciones y artistas más escuchados del mes, para compartir
-- Pon cualquier canción como tono de llamada, alarma o notificación
-- El reproductor toma los colores de la portada de cada canción
-- Nueva pestaña "Para ti" con listas automáticas
-- Widget en la pantalla de inicio para controlar tu música
-- Edita el título, artista y portada de tus canciones
-- Ecualizador que cambia solo según la salida: audífonos, Bluetooth o parlante
-- Temporizador de apagado que baja el volumen poco a poco
-- La copia de seguridad ahora también guarda tu resumen, tus letras y los datos que editaste
-- El amplificador de volumen empieza siempre en 100 % al abrir la app
-- Nueva ventana "¿Te gusta Nexora?" para calificar la app en Google Play
-- Logo y encabezado mejor adaptados a cada pantalla
+- 🎄 Modo Navidad: luces, copos de nieve, logo navideño y colores de fiesta del 1 de diciembre al 6 de enero
+- 🎉 Feliz Navidad y Año Nuevo: un mensaje especial con el nombre de tu país
+- 📊 Tu resumen musical: tus canciones y artistas más escuchados del mes y de todo 2026, para compartir
+- ✨ Pestaña Para ti: listas automáticas con lo que más escuchas
+- 💿 Pestaña Álbumes: tus canciones agrupadas por álbum
+- 📱 Widget: controla tu música desde la pantalla de inicio
+- 🔔 Tonos: usa cualquier canción como tono de llamada, alarma o notificación
+- 🎨 Colores de la portada: el reproductor se pinta con los colores de cada canción
+- ✏️ Edita tus canciones: cambia título, artista y portada
+- 🎚️ Ecualizador inteligente: cambia solo con audífonos, Bluetooth o parlante
+- 😴 Temporizador suave: baja el volumen poco a poco antes de apagarse
+- 🗂️ Ordena tus pestañas como quieras desde Ajustes
+- 🗑️ Eliminado recientemente: selecciona varios, restaura o borra todo de una vez
+- 💾 Copia de seguridad más completa: guarda tu resumen, letras y cambios
+- 🔊 Sonido arreglado: la música vuelve a sonar después de una pausa larga
+- 🎬 Video arreglado: ya no se pone negro al ocultar los botones
+- 🔒 Sin zoom por accidente con dos dedos (se activa en Ajustes → Más)
