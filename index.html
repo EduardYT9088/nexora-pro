@@ -1079,6 +1079,18 @@ body{--xwire:rgba(30,40,30,.55)}
 .yr-tx button{margin-top:14px;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;background:#fff;color:#4C1D95;font-weight:800;font-size:14px}
 .yr-tx button svg{width:18px;height:18px}
 .yr-num{position:absolute;right:10px;bottom:-14px;font-family:Sora,sans-serif;font-weight:800;font-size:76px;line-height:1;color:rgba(255,255,255,.16);letter-spacing:-.04em}
+
+/* Navidad: título "Nexora PRO" decorado y textos de Donaciones con contorno */
+.xmas .brand h1{position:relative;display:inline-block;background:linear-gradient(100deg,#FFFFFF 0%,#FFF3C4 30%,#F6C453 48%,#FFFFFF 52%,#FFE08A 70%,#F2B33D 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(120,60,0,.55)) drop-shadow(0 0 8px rgba(246,196,83,.35));animation:xShine 6s ease-in-out infinite}
+@keyframes xShine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.xmas .brand h1::before{content:"";position:absolute;left:-.05em;top:.3em;width:calc(100% - 1.75em);height:.36em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 18C8 6 20 4 30 10s14 4 22-2 22-8 32 0 12 10 22 6 18-12 30-8 16 8 26 4 20-10 38-6V0H0z' fill='%23fff'/%3E%3Cpath d='M22 14c2 0 3 8 1 14-2 4-4 0-3-5 0-4 1-9 2-9zM74 10c2 0 3 6 1 10-2 3-3-1-3-4 0-3 1-6 2-6zM128 12c2 0 3 9 1 15-2 4-4 0-3-5 0-5 1-10 2-10zM170 9c2 0 2 5 1 8-1 2-3 0-2-3 0-3 0-5 1-5z' fill='%23fff'/%3E%3C/svg%3E") top/100% 100% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));pointer-events:none;z-index:1}
+.xmas .brand h1 small{-webkit-text-fill-color:#fff;color:#fff;background:linear-gradient(135deg,#E5384B,#A30F22);padding:.12em .42em .1em;border-radius:.5em;box-shadow:0 0 0 1.5px #F6C453,0 3px 8px -2px rgba(163,15,34,.7);font-size:.5em;letter-spacing:.04em;vertical-align:.55em}
+.eco .xmas .brand h1,.xmas.eco .brand h1{animation:none}
+:root[data-theme="light"] .xmas .brand h1{background-image:linear-gradient(100deg,#B3122A 0%,#D7263D 30%,#C98A0B 48%,#E5384B 52%,#B3122A 70%,#C98A0B 100%);filter:drop-shadow(0 1px 0 rgba(255,255,255,.8))}
+:root[data-theme="light"] .xmas .brand h1::before{filter:drop-shadow(0 1px 1.5px rgba(40,60,120,.45))}
+.xmas .donate b,.xmas .donate p{text-shadow:-1px -1px 0 #FFF7E8,1px -1px 0 #FFF7E8,-1px 1px 0 #FFF7E8,1px 1px 0 #FFF7E8,0 0 6px rgba(255,247,232,.9)}
+.xmas .donate b{color:#5A1A0A}
+.xmas .donate p{color:#3A220E;font-weight:600}
 </style>
 </head>
 <body>
@@ -2901,9 +2913,9 @@ const snow={on:false,col:'#fff'};
 function snowStart(){
   const box=$('xSnow'); if(!box) return;
   if(!box.childElementCount){
-    const n=innerWidth<480?7:innerWidth<900?8:10; let h='';
+    const n=innerWidth<480?8:innerWidth<900?9:10; let h='';
     for(let k=0;k<n;k++){
-      const left=k%2===0, x=left?(1+Math.random()*13):(86+Math.random()*12);
+      const x=(k+.15+Math.random()*.7)/n*100, left=x<50;
       const z=Math.random(), size=Math.round(14+z*24), t=(18+ (1-z)*14 + Math.random()*4).toFixed(1);
       h+=`<i style="--x:${x.toFixed(1)}%;--s:${size}px;--o:${(.28+z*.42).toFixed(2)};--t:${t}s;--dl:${(-Math.random()*t).toFixed(1)}s;--sw:${(left?1:-1)*(8+Math.random()*16)}px;--rz:${Math.random()<.5?-1:1}"></i>`;
     }
