@@ -1,5 +1,7 @@
 Versión: 1.8.8
-- Ícono de la app con gorro de Santa en Navidad
+- Logo e ícono navideños durante las fiestas
+- Mensaje de "¡Feliz Navidad!" y "¡Feliz Año Nuevo!" con el nombre de tu país
+- Tu resumen del año: tus canciones y artistas más escuchados de 2026
 - La app ya no se agranda por accidente con dos dedos (se puede activar en Ajustes → Más)
 - Decoración de Navidad: luces, nieve, gorro de Santa en el logo, árbol de Navidad en Ajustes y colores navideños (del 1 de diciembre al 6 de enero)
 - Ordena las pestañas como quieras desde Ajustes
