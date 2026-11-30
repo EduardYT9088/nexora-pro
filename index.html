@@ -1102,6 +1102,54 @@ body{--xwire:rgba(30,40,30,.55)}
 .upd .un .ui{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:21px;background:color-mix(in srgb,var(--uc) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--uc) 35%,transparent)}
 .upd .un b{display:block;font-size:15px;line-height:1.3;margin:1px 0 2px}
 .upd .un div span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted)}
+
+/* Historia "Este es tu 2026" */
+.ystory{position:fixed;inset:0;z-index:52;display:none;color:#fff;overflow:hidden;background:#1a0f3d;transition:background .6s}
+.ystory.on{display:block;animation:rbIn .35s ease}
+.ystory[data-bg=a]{background:radial-gradient(90% 60% at 20% 10%,#7C3AED 0,transparent 60%),radial-gradient(80% 60% at 90% 90%,#0EA5E9 0,transparent 60%),#160B38}
+.ystory[data-bg=b]{background:radial-gradient(90% 70% at 80% 10%,#F43F5E 0,transparent 60%),radial-gradient(80% 60% at 10% 90%,#F59E0B 0,transparent 60%),#2A0A1F}
+.ystory[data-bg=c]{background:radial-gradient(90% 70% at 15% 15%,#10B981 0,transparent 60%),radial-gradient(80% 60% at 90% 85%,#3B82F6 0,transparent 60%),#06222A}
+.ystory[data-bg=d]{background:radial-gradient(100% 70% at 50% 25%,#EC4899 0,transparent 60%),radial-gradient(80% 60% at 50% 100%,#7C3AED 0,transparent 65%),#22082E}
+.ystory[data-bg=e]{background:radial-gradient(90% 70% at 85% 10%,#F2B33D 0,transparent 55%),radial-gradient(80% 60% at 10% 90%,#E5384B 0,transparent 60%),#2A1206}
+.ys-bars{position:absolute;left:12px;right:56px;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 14px);display:flex;gap:5px;z-index:3}
+.ys-bars i{flex:1;height:3.5px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.ys-bars i b{display:block;height:100%;width:0;background:#fff}
+.ys-bars i.done b{width:100%}
+.ys-bars i.now b{animation:ysBar linear forwards}
+@keyframes ysBar{to{width:100%}}
+.ys-x{position:absolute;right:10px;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 2px);width:42px;height:42px;font-size:30px;line-height:1;color:#fff;background:none;z-index:4}
+.ys-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:70px 26px 40px;z-index:1}
+.ys-slide{width:100%;max-width:420px;text-align:center;animation:ysIn .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes ysIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.ys-kick{font-weight:800;font-size:12.5px;letter-spacing:.2em;color:rgba(255,255,255,.75);margin-bottom:18px}
+.ys-big{font-family:Sora,Manrope,sans-serif;font-weight:800;font-size:clamp(64px,24vw,112px);line-height:1;letter-spacing:-.04em;margin:6px 0 12px;background:linear-gradient(180deg,#fff,#FFE3A1);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 6px 24px rgba(0,0,0,.35))}
+.ys-pop{animation:ysPop .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ysPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.ys-h{font-family:Sora,Manrope,sans-serif;font-weight:800;font-size:clamp(1.5rem,7vw,2.1rem);line-height:1.2}
+.ys-p{margin:16px auto 0;font-size:16px;line-height:1.5;color:rgba(255,255,255,.85);max-width:320px}
+.ys-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ys-row div{background:rgba(255,255,255,.12);border-radius:22px;padding:22px 10px;backdrop-filter:blur(6px)}
+.ys-row b{display:block;font-family:Sora,sans-serif;font-size:clamp(2rem,10vw,2.8rem);line-height:1.1}
+.ys-row span{font-size:14px;color:rgba(255,255,255,.8)}
+.ys-art{position:relative;width:64px;height:64px;flex:none;border-radius:16px;overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:1.5rem;color:#fff}
+.ys-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ys-art.round{width:min(52vw,210px);height:min(52vw,210px);border-radius:50%;margin:0 auto 20px;font-size:4rem;box-shadow:0 24px 60px -18px rgba(0,0,0,.7),0 0 0 6px rgba(255,255,255,.15)}
+.ys-name{font-size:clamp(1.8rem,9vw,2.6rem)}
+.ys-list{display:flex;flex-direction:column;gap:10px;text-align:left}
+.ys-li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);border-radius:18px;padding:8px 12px 8px 10px;opacity:0;animation:ysIn .5s cubic-bezier(.2,.8,.2,1) forwards}
+.ys-li i{font-style:normal;font-family:Sora,sans-serif;font-weight:800;font-size:1.4rem;width:24px;text-align:center;color:#FFD98A}
+.ys-li .ys-art{width:52px;height:52px;border-radius:13px;font-size:1.2rem}
+.ys-li div{min-width:0}.ys-li b,.ys-li span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ys-li span{font-size:13px;color:rgba(255,255,255,.75)}
+.ys-btns{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:26px}
+.ys-btns button{min-width:240px;height:54px;padding:0 22px;border-radius:18px;font-weight:800;font-size:16px;color:#fff;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;gap:10px}
+.ys-btns .go{background:#fff;color:#2B1170}
+.ys-btns svg{width:20px;height:20px}
+.ys-tap{position:absolute;top:70px;bottom:0;z-index:2}
+.ys-tap.l{left:0;width:30%}.ys-tap.r{right:0;width:70%}
+.ystory .ys-btns{position:relative;z-index:3}
+.ys-on .x-snow{z-index:53!important;display:block}
+.ys-end .ys-tap{display:none}
 </style>
 </head>
 <body>
@@ -1247,6 +1295,7 @@ body{--xwire:rgba(30,40,30,.55)}
   <button class="pm-go" id="pmGo"><svg viewBox="0 0 24 24"><path fill="#00D7FE" d="M3.6 2.3 13.4 12l-9.8 9.7a1.6 1.6 0 0 1-.6-1.3V3.6c0-.5.2-1 .6-1.3z"/><path fill="#FFCE00" d="m16.8 8.6-3.4 3.4 3.4 3.4 3.8-2.2c1.1-.6 1.1-1.8 0-2.4z"/><path fill="#FF3A44" d="M13.4 12 3.6 21.7c.4.4 1.1.4 1.7.1l11.5-6.4z"/><path fill="#00F076" d="M3.6 2.3 13.4 12l3.4-3.4L5.3 2.2c-.6-.3-1.3-.3-1.7.1z"/></svg>Instalar desde Play Store</button>
   <button class="pm-later" id="pmLater">Ahora no</button>
 </div></section>
+<section class="ystory" id="ystory" role="dialog" aria-modal="true" aria-label="Tu resumen del año"></section>
 <section class="fest" id="fest" role="dialog" aria-modal="true"><div class="fest-fx" id="festFx" aria-hidden="true"></div><div class="fest-in" id="festIn"></div></section>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
@@ -3014,14 +3063,14 @@ function festOpen(kind){
   $('fest').classList.add('on'); document.body.classList.add('fest-on');
   if(kind==='n') festBurst();
 }
-function festClose(){ $('fest').classList.remove('on'); document.body.classList.remove('fest-on'); }
+function festClose(){ $('fest').classList.remove('on'); document.body.classList.remove('fest-on'); setTimeout(()=>{ if(!$('recap').classList.contains('on') && !$('ystory').classList.contains('on')) ysCheck(); },450); }
 function festBurst(){
   const box=$('festFx'); box.innerHTML='';
   const C=['#FFD24A','#FF4D5E','#4DA3FF','#3DDC84','#FF7AD9','#FFFFFF'];
   for(let i=0;i<5;i++){ const b=document.createElement('div'); b.className='fw'; b.style.left=(12+Math.random()*76)+'%'; b.style.top=(10+Math.random()*35)+'%'; b.style.animationDelay=(i*.55)+'s';
     for(let j=0;j<14;j++){ const sp=document.createElement('i'); sp.style.setProperty('--a',(j*360/14)+'deg'); sp.style.setProperty('--c',C[(i+j)%C.length]); b.appendChild(sp); } box.appendChild(b); }
 }
-$('fest').addEventListener('click', e=>{ const b=e.target.closest('[data-fest]'); if(!b) return; festClose(); if(b.dataset.fest==='year') openRecap('y'+$('fest').dataset.y); });
+$('fest').addEventListener('click', e=>{ const b=e.target.closest('[data-fest]'); if(!b) return; festClose(); if(b.dataset.fest==='year'){ const y=+$('fest').dataset.y; if(ysOpen(y)){ const seen=store.get('ystory',[]); if(!seen.includes(y)){ seen.push(y); store.set('ystory',seen.slice(-4)); } } else openRecap('y'+y); } });
 function festCheck(){
   const k=festKind(); if(!k || document.body.classList.contains('onb-on')) return;
   const y=new Date().getMonth()===0 ? new Date().getFullYear()-1 : new Date().getFullYear(), key=k+y, seen=store.get('fest',[]);
@@ -3029,6 +3078,53 @@ function festCheck(){
   seen.push(key); store.set('fest',seen.slice(-6)); festOpen(k);
 }
 setTimeout(festCheck, 2200);
+
+/* ====== Animación "Este es tu 2026" (al abrir la app en enero, una sola vez) ====== */
+let ysI=0, ysT=null, ysData=null, ysY=0;
+const YS_DUR=5200;
+function ysSlides(){
+  const r=ysData, y=ysY, top=r.artists[0], s=r.songs;
+  const cover=(it,cls='')=>`<div class="ys-art ${cls}" style="background:${grad(it.title)}"><span>${letterOf(it)}</span>${it.art?`<img src="${it.art}" alt="" onerror="this.remove()">`:''}</div>`;
+  const out=[
+    {bg:'a', h:`<div class="ys-kick">NEXORA PRO</div><div class="ys-big ys-pop">${y}</div><div class="ys-h">Este es tu resumen<br>del año pasado</div><p class="ys-p">Mira todo lo que escuchaste en ${y} 🎧</p>`},
+    {bg:'b', h:`<div class="ys-kick">TIEMPO DE MÚSICA</div><div class="ys-h">En ${y} escuchaste</div><div class="ys-big"><span class="ys-count" data-to="${r.min}">0</span></div><div class="ys-h">minutos de música</div><p class="ys-p">${r.min>=60?`Eso son unas ${Math.round(r.min/60).toLocaleString()} horas de buena música.`:'¡Y este año vamos por más!'}</p>`},
+    {bg:'c', h:`<div class="ys-kick">TUS NÚMEROS</div><div class="ys-row"><div><b class="ys-count" data-to="${r.total}">0</b><span>reproducciones</span></div><div><b class="ys-count" data-to="${r.distinct}">0</b><span>canciones distintas</span></div></div><p class="ys-p">Tu música te acompañó todo el año.</p>`}
+  ];
+  if(top) out.push({bg:'d', h:`<div class="ys-kick">TU ARTISTA N.º 1</div>${cover(top.it,'round ys-pop')}<div class="ys-h ys-name">${esc(top.name)}</div><p class="ys-p">${top.c} reproducciones en ${y}</p>`});
+  if(s.length) out.push({bg:'e', h:`<div class="ys-kick">TUS CANCIONES MÁS ESCUCHADAS</div><div class="ys-list">${s.map((x,i)=>`<div class="ys-li" style="animation-delay:${.25+i*.18}s"><i>${i+1}</i>${cover(x.it)}<div><b>${esc(x.it.title)}</b><span>${esc(x.it.artist||'')}</span></div></div>`).join('')}</div>`});
+  out.push({bg:'a', end:true, h:`<div class="ys-kick">¡GRACIAS POR ESCUCHAR!</div><div class="ys-h">Tu ${y} en música</div><p class="ys-p">Compártelo con tus amigos o míralo completo.</p><div class="ys-btns"><button class="go" data-ys="share">${IC_SHARE}Compartir mi ${y}</button><button data-ys="full">Ver resumen completo</button></div>`});
+  return out;
+}
+function ysOpen(year){
+  ysY=year; ysData=recapData('y'+year); if(!ysData.total) return false;
+  ysI=0; const sl=ysSlides();
+  $('ystory').innerHTML=`<div class="ys-bars">${sl.map(()=>'<i><b></b></i>').join('')}</div><button class="ys-x" data-ys="close" aria-label="Cerrar">×</button><div class="ys-stage" id="ysStage"></div><div class="ys-tap l" data-ys="prev"></div><div class="ys-tap r" data-ys="next"></div>`;
+  $('ystory').classList.add('on'); document.body.classList.add('ys-on'); ysShow(0); return true;
+}
+function ysShow(i){
+  const sl=ysSlides(); ysI=Math.max(0,Math.min(i,sl.length-1)); const d=sl[ysI];
+  $('ystory').dataset.bg=d.bg; $('ystory').classList.toggle('ys-end',!!d.end);
+  $('ysStage').innerHTML=`<div class="ys-slide">${d.h}</div>`;
+  [...$('ystory').querySelectorAll('.ys-bars i')].forEach((b,k)=>{ b.className=k<ysI?'done':k===ysI?'now':''; });
+  const bar=$('ystory').querySelectorAll('.ys-bars i b')[ysI]; if(bar){ bar.style.animation='none'; void bar.offsetWidth; bar.style.animation=''; bar.style.animationDuration=(d.end?0:YS_DUR)+'ms'; }
+  $('ysStage').querySelectorAll('.ys-count').forEach(el=>{ const to=+el.dataset.to||0, t0=performance.now(), D=1400; const f=t=>{ const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); el.textContent=Math.round(to*e).toLocaleString(); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  clearTimeout(ysT); if(!d.end) ysT=setTimeout(()=>ysShow(ysI+1), YS_DUR);
+}
+function ysClose(){ clearTimeout(ysT); $('ystory').classList.remove('on'); document.body.classList.remove('ys-on'); }
+$('ystory').addEventListener('click', e=>{
+  const b=e.target.closest('[data-ys]'); if(!b) return; const v=b.dataset.ys;
+  if(v==='close') ysClose();
+  else if(v==='next'){ if(ysI<ysSlides().length-1) ysShow(ysI+1); }
+  else if(v==='prev') ysShow(ysI-1);
+  else if(v==='full'){ ysClose(); openRecap('y'+ysY); }
+  else if(v==='share'){ recapWhich='y'+ysY; shareRecap(); }
+});
+function ysCheck(){
+  const d=new Date(); if(d.getMonth()!==0 || document.body.classList.contains('onb-on') || $('fest').classList.contains('on')) return;
+  const y=d.getFullYear()-1, seen=store.get('ystory',[]); if(seen.includes(y)) return;
+  if(ysOpen(y)){ seen.push(y); store.set('ystory',seen.slice(-4)); }
+}
+setTimeout(ysCheck, 2600);
 
 /* ====== Resumen del año (en enero: "Tu 2026 en música") ====== */
 const yearCardKey = () => 'y'+(new Date().getFullYear()-1);
@@ -4634,6 +4730,7 @@ window.nxUpd = (st, pct) => {
 window.nxBack = () => {
   if($('upd').classList.contains('on')){ if($('upd').dataset.forced) return false; $('upd').classList.remove('on'); return true; }
   if($('privPage').classList.contains('on')){ closePriv(); return true; }
+  if($('ystory').classList.contains('on')){ ysClose(); return true; }
   if($('fest').classList.contains('on')){ festClose(); return true; }
   if($('playMove').classList.contains('on')){ $('playMove').classList.remove('on'); return true; }
   if($('rateBox').classList.contains('on')){ rateClose(); return true; }
