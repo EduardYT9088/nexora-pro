@@ -1,4 +1,4 @@
-Versión: 1.8.8
+Versión: 1.8.9
 - Logo e ícono navideños durante las fiestas
 - Mensaje de "¡Feliz Navidad!" y "¡Feliz Año Nuevo!" con el nombre de tu país
 - Tu resumen del año: tus canciones y artistas más escuchados de 2026
