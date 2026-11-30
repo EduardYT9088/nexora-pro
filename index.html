@@ -4611,8 +4611,7 @@ window.nxOnUpdate = info => {
       <div class="ver">V${esc(info.version||'')}</div>
       <div class="mine">Tu versión: V${esc(native('version')||'')}</div>
       <div class="box"><div class="uh"><b>Novedades de esta versión</b>${items.length?`<em>${items.length}</em>`:''}</div>${nov?`<div class="ulist">${nov}</div>`:'<p style="text-align:left;margin:0">Mejoras y correcciones.</p>'}</div>
-      <div class="acts"><div class="pbar" id="updBar"><i></i></div><div class="pmsg" id="updMsg"></div><button class="btn" id="updGo">${IC_DL}Actualizar ahora</button><button class="btn web" id="updWeb">Descargar desde la página web</button>${info.obligatoria?'':'<button class="btn ghost" id="updLater">Más tarde</button>'}</div>`;
-    $('updWeb').onclick = () => native('openUrl', `https://github.com/${UPDATE_REPO}/releases/latest`);
+      <div class="acts"><div class="pbar" id="updBar"><i></i></div><div class="pmsg" id="updMsg"></div><button class="btn" id="updGo">${IC_DL}Actualizar ahora</button>${info.obligatoria?'':'<button class="btn ghost" id="updLater">Más tarde</button>'}</div>`;
     $('upd').classList.add('on'); $('upd').dataset.forced = info.obligatoria?'1':'';
     $('updGo').onclick = () => {
       const apk = info.apk || `https://github.com/${UPDATE_REPO}/releases/latest/download/NexoraPro.apk`;
