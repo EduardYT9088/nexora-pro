@@ -3396,7 +3396,7 @@ setTimeout(()=>{ if(NATIVE){ const o=nativeCall('outputType'); if(o) window.nxOn
 /* ---------- Versión oficial en Google Play ----------
    PLAY_OFICIAL = true solo cuando Nexora ya esté publicada para todos en Play Store (producción).
    Entonces, quien tenga la versión de GitHub ve esta pantalla cada vez que abre la app. */
-const PLAY_OFICIAL = false;
+const PLAY_OFICIAL = true;
 function playMoveOpen(){
   const logo=document.querySelector('.brand img'); $('pmLogo').src=logo?logo.src:'';
   $('pmBkTx').textContent = gacct ? 'Se guarda en tu Google Drive' : 'Tus playlists, favoritos y ajustes';

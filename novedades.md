@@ -1,18 +1,5 @@
-Versión: 1.8.9
-- 🎄 Modo Navidad: luces, copos de nieve, logo navideño y colores de fiesta del 1 de diciembre al 6 de enero
-- 🎉 Feliz Navidad y Año Nuevo: un mensaje especial con el nombre de tu país
-- 📊 Tu resumen musical: tus canciones y artistas más escuchados del mes y de todo 2026, para compartir
-- ✨ Pestaña Para ti: listas automáticas con lo que más escuchas
-- 💿 Pestaña Álbumes: tus canciones agrupadas por álbum
-- 📱 Widget: controla tu música desde la pantalla de inicio
-- 🔔 Tonos: usa cualquier canción como tono de llamada, alarma o notificación
-- 🎨 Colores de la portada: el reproductor se pinta con los colores de cada canción
-- ✏️ Edita tus canciones: cambia título, artista y portada
-- 🎚️ Ecualizador inteligente: cambia solo con audífonos, Bluetooth o parlante
-- 😴 Temporizador suave: baja el volumen poco a poco antes de apagarse
-- 🗂️ Ordena tus pestañas como quieras desde Ajustes
-- 🗑️ Eliminado recientemente: selecciona varios, restaura o borra todo de una vez
-- 💾 Copia de seguridad más completa: guarda tu resumen, letras y cambios
-- 🔊 Sonido arreglado: la música vuelve a sonar después de una pausa larga
-- 🎬 Video arreglado: ya no se pone negro al ocultar los botones
-- 🔒 Sin zoom por accidente con dos dedos (se activa en Ajustes → Más)
+Versión: 1.9.0
+- 📲 ¡Ya estamos en Google Play!: instala la versión oficial de Nexora Pro, gratis y sin anuncios
+- 💾 Guarda tu copia antes de pasar: tus playlists, favoritos y ajustes se quedan contigo
+- 🛡️ Verificada por Google: se actualiza sola desde Play Store
+- 🎄 El Modo Navidad sigue activo hasta el 6 de enero
