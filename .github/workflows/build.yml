@@ -123,6 +123,8 @@ jobs:
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
               <uses-permission android:name="android.permission.WAKE_LOCK" />
+              <!-- Huella para la carpeta privada -->
+              <uses-permission android:name="android.permission.USE_BIOMETRIC" />
               <!-- Poner una canción como tono de llamada, alarma o notificación -->
               <uses-permission android:name="android.permission.WRITE_SETTINGS" />
               <!-- Solo para el visualizador de música: lee la intensidad del sonido que reproduce Nexora; no graba ni guarda nada -->
@@ -723,7 +725,7 @@ jobs:
                           filePathCallback?.onReceiveValue(null)
                           filePathCallback = callback
                           val wantsImage = params.acceptTypes?.any { it.startsWith("image") } == true
-                          val wantsJson = params.acceptTypes?.any { it.contains("json") } == true
+                          val wantsJson = params.acceptTypes?.any { it.contains("json") || it.contains("srt") || it.contains("vtt") || it.startsWith("text") } == true
                           val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                               addCategory(Intent.CATEGORY_OPENABLE)
                               if (wantsImage) type = "image/*"
@@ -916,6 +918,77 @@ jobs:
                           js("window.nxOnTone && nxOnTone('perm', false)")
                           runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + packageName))) }
                       } else applyTone(n, kind)
+                  }
+
+                  /** Recorta un pedazo de la canción y lo pone como tono (llamada, alarma o notificación). */
+                  @JavascriptInterface
+                  fun cutTone(id: String, kind: String, startMs: String, endMs: String, title: String) {
+                      val n = id.toLongOrNull() ?: return
+                      val s = ((startMs.toDoubleOrNull() ?: 0.0) * 1000).toLong()
+                      val e = ((endMs.toDoubleOrNull() ?: 0.0) * 1000).toLong()
+                      Thread {
+                          val tmp = java.io.File(cacheDir, "nx_cut_" + System.currentTimeMillis())
+                          try {
+                              val src = android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, n)
+                              val ext = AudioTools.extract(this@MainActivity, src, s, e, tmp) { }
+                              val tag = when (kind) { "alarm" -> "alarma"; "notif" -> "notificación"; else -> "tono" }
+                              val uri = AudioTools.save(this@MainActivity, tmp, title.take(60) + " (" + tag + ")", ext, kind)
+                              val nid = android.content.ContentUris.parseId(uri)
+                              runOnUiThread {
+                                  if (android.provider.Settings.System.canWrite(this@MainActivity)) applyTone(nid, kind)
+                                  else {
+                                      pendingTone = nid to kind
+                                      js("window.nxOnTone && nxOnTone('perm', false)")
+                                      runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + packageName))) }
+                                  }
+                              }
+                          } catch (ex: Exception) {
+                              js("window.nxOnTone && nxOnTone('cuterr', false)")
+                          } finally { tmp.delete() }
+                      }.start()
+                  }
+
+                  /** Saca el audio de un video del teléfono y lo guarda como canción en Música/Nexora. */
+                  @JavascriptInterface
+                  fun extractAudio(id: String, title: String) {
+                      val n = id.toLongOrNull() ?: return
+                      Thread {
+                          val tmp = java.io.File(cacheDir, "nx_ext_" + System.currentTimeMillis())
+                          try {
+                              val src = android.content.ContentUris.withAppendedId(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, n)
+                              val ext = AudioTools.extract(this@MainActivity, src, 0L, 0L, tmp) { p -> js("window.nxOnConv && nxOnConv('progress', $p)") }
+                              AudioTools.save(this@MainActivity, tmp, title, ext, null)
+                              js("window.nxOnConv && nxOnConv('done', ${JSONObject.quote(title)}, ${JSONObject.quote(ext)})")
+                          } catch (ex: AudioTools.NoAudio) {
+                              js("window.nxOnConv && nxOnConv('error', 'noaudio')")
+                          } catch (ex: Exception) {
+                              js("window.nxOnConv && nxOnConv('error', '')")
+                          } finally { tmp.delete() }
+                      }.start()
+                  }
+
+                  /** ¿El teléfono tiene huella o rostro configurado? */
+                  @JavascriptInterface
+                  fun bioAvailable(): Boolean = runCatching {
+                      val bm = getSystemService(android.hardware.biometrics.BiometricManager::class.java)
+                      if (Build.VERSION.SDK_INT >= 30) bm.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK) == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS
+                      else bm.canAuthenticate() == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS
+                  }.getOrDefault(false)
+
+                  /** Pide la huella para abrir la carpeta privada. */
+                  @JavascriptInterface
+                  fun bioAuth(title: String) = runOnUiThread {
+                      runCatching {
+                          val cb = object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                              override fun onAuthenticationSucceeded(result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult?) { js("window.nxOnBio && nxOnBio(true)") }
+                              override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) { js("window.nxOnBio && nxOnBio(false)") }
+                          }
+                          android.hardware.biometrics.BiometricPrompt.Builder(this@MainActivity)
+                              .setTitle(title)
+                              .setNegativeButton("Usar PIN", mainExecutor) { _, _ -> js("window.nxOnBio && nxOnBio(false)") }
+                              .build()
+                              .authenticate(android.os.CancellationSignal(), mainExecutor, cb)
+                      }.onFailure { js("window.nxOnBio && nxOnBio(false)") }
                   }
 
                   /** Pasa a la versión oficial: abre Nexora en Play Store y pide quitar esta versión de GitHub (firma distinta). */
@@ -2175,6 +2248,266 @@ jobs:
           /** Widget en barra: título y controles. */
           class NexoraWidgetSmall : AppWidgetProvider() {
               override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = NxWidget.refresh(c)
+          }
+          NXEOF
+          cat > app/src/main/java/com/nexora/pro/AudioTools.kt <<'NXEOF'
+          package com.nexora.pro
+
+          import android.content.ContentValues
+          import android.content.Context
+          import android.media.MediaCodec
+          import android.media.MediaCodecInfo
+          import android.media.MediaExtractor
+          import android.media.MediaFormat
+          import android.media.MediaMuxer
+          import android.net.Uri
+          import android.os.Environment
+          import android.provider.MediaStore
+          import java.io.File
+          import java.io.FileOutputStream
+          import java.nio.ByteBuffer
+
+          /** Recorta canciones (tonos) y saca el audio de los videos, sin internet y sin librerías extra. */
+          object AudioTools {
+              class NoAudio : Exception("noaudio")
+
+              /** Copia el audio entre startUs y endUs (0 = hasta el final) a [out]. Devuelve la extensión: "mp3" o "m4a". */
+              fun extract(ctx: Context, src: Uri, startUs: Long, endUs: Long, out: File, progress: (Int) -> Unit): String {
+                  val ex = MediaExtractor()
+                  try {
+                      ex.setDataSource(ctx, src, null)
+                      var track = -1
+                      var fmt: MediaFormat? = null
+                      for (i in 0 until ex.trackCount) {
+                          val f = ex.getTrackFormat(i)
+                          if (f.getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true) { track = i; fmt = f; break }
+                      }
+                      if (track < 0 || fmt == null) throw NoAudio()
+                      ex.selectTrack(track)
+                      val mime = fmt.getString(MediaFormat.KEY_MIME) ?: ""
+                      val dur = if (fmt.containsKey(MediaFormat.KEY_DURATION)) fmt.getLong(MediaFormat.KEY_DURATION) else 0L
+                      val start = startUs.coerceAtLeast(0L)
+                      val end = if (endUs > 0) endUs else dur
+                      if (start > 0) ex.seekTo(start, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                      val span = (end - start).coerceAtLeast(1L)
+                      var last = -1
+                      val tick: (Long) -> Unit = { t ->
+                          val p = ((t - start).coerceAtLeast(0L) * 100 / span).toInt().coerceIn(0, 100)
+                          if (p != last) { last = p; progress(p) }
+                      }
+                      return when (mime) {
+                          "audio/mpeg" -> { copyMp3(ex, start, end, out, tick); "mp3" }
+                          "audio/mp4a-latm" -> { muxAac(ex, fmt, start, end, out, tick); "m4a" }
+                          else -> { transcode(ex, fmt, start, end, out, tick); "m4a" }
+                      }
+                  } finally { runCatching { ex.release() } }
+              }
+
+              /** MP3: los cuadros se copian tal cual (sin perder calidad). */
+              private fun copyMp3(ex: MediaExtractor, start: Long, end: Long, out: File, tick: (Long) -> Unit) {
+                  val buf = ByteBuffer.allocate(1 shl 20)
+                  val arr = ByteArray(1 shl 20)
+                  var wrote = 0L
+                  FileOutputStream(out).use { os ->
+                      while (true) {
+                          buf.clear()
+                          val n = ex.readSampleData(buf, 0)
+                          if (n < 0) break
+                          val t = ex.sampleTime
+                          if (end > 0 && t > end) break
+                          if (t >= start - 30_000) {
+                              buf.position(0); buf.limit(n); buf.get(arr, 0, n)
+                              os.write(arr, 0, n); wrote += n
+                          }
+                          tick(t)
+                          ex.advance()
+                      }
+                  }
+                  if (wrote == 0L) throw NoAudio()
+              }
+
+              /** AAC (casi todos los videos y M4A): se copia al contenedor M4A sin volver a codificar. */
+              private fun muxAac(ex: MediaExtractor, fmt: MediaFormat, start: Long, end: Long, out: File, tick: (Long) -> Unit) {
+                  val mux = MediaMuxer(out.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+                  try {
+                      val ti = mux.addTrack(fmt)
+                      mux.start()
+                      val buf = ByteBuffer.allocate(1 shl 20)
+                      val info = MediaCodec.BufferInfo()
+                      var base = -1L
+                      while (true) {
+                          buf.clear()
+                          val n = ex.readSampleData(buf, 0)
+                          if (n < 0) break
+                          val t = ex.sampleTime
+                          if (end > 0 && t > end) break
+                          if (t >= start - 30_000) {
+                              if (base < 0) base = t
+                              buf.position(0); buf.limit(n)
+                              info.set(0, n, t - base, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                              mux.writeSampleData(ti, buf, info)
+                          }
+                          tick(t)
+                          ex.advance()
+                      }
+                      if (base < 0) throw NoAudio()
+                      mux.stop()
+                  } finally { runCatching { mux.release() } }
+              }
+
+              /** Otros formatos (OGG, FLAC, WAV, OPUS…): se decodifican y se guardan como AAC (M4A). */
+              private fun transcode(ex: MediaExtractor, inFmt: MediaFormat, start: Long, end: Long, out: File, tick: (Long) -> Unit) {
+                  val dec = MediaCodec.createDecoderByType(inFmt.getString(MediaFormat.KEY_MIME)!!)
+                  dec.configure(inFmt, null, null, 0)
+                  dec.start()
+                  var enc: MediaCodec? = null
+                  var mux: MediaMuxer? = null
+                  var track = -1
+                  var rate = if (inFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) inFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE) else 44100
+                  var ch = if (inFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) inFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT) else 2
+                  val pcm = java.util.ArrayDeque<ByteArray>()
+                  var headOff = 0
+                  var frames = 0L
+                  var inDone = false
+                  var decDone = false
+                  var encInDone = false
+                  var encDone = false
+                  var wrote = false
+                  val info = MediaCodec.BufferInfo()
+                  try {
+                      while (!encDone) {
+                          if (!inDone) {
+                              val i = dec.dequeueInputBuffer(5000)
+                              if (i >= 0) {
+                                  val ib = dec.getInputBuffer(i)!!
+                                  val n = ex.readSampleData(ib, 0)
+                                  val t = ex.sampleTime
+                                  if (n < 0 || (end > 0 && t > end)) {
+                                      dec.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inDone = true
+                                  } else {
+                                      dec.queueInputBuffer(i, 0, n, t, 0); tick(t); ex.advance()
+                                  }
+                              }
+                          }
+                          if (!decDone) {
+                              val o = dec.dequeueOutputBuffer(info, 5000)
+                              if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                                  val f = dec.outputFormat
+                                  if (f.containsKey(MediaFormat.KEY_SAMPLE_RATE)) rate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                                  if (f.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) ch = f.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                              } else if (o >= 0) {
+                                  if (info.size > 0 && info.presentationTimeUs >= start - 30_000) {
+                                      val ob = dec.getOutputBuffer(o)!!
+                                      ob.position(info.offset); ob.limit(info.offset + info.size)
+                                      val a = ByteArray(info.size); ob.get(a)
+                                      pcm.add(if (ch > 2) downmix(a, ch) else a)
+                                  }
+                                  dec.releaseOutputBuffer(o, false)
+                                  if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) decDone = true
+                              }
+                          }
+                          val oc = ch.coerceIn(1, 2)
+                          if (enc == null) {
+                              if (pcm.isEmpty()) { if (decDone) throw NoAudio() else continue }
+                              val f = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, rate, oc)
+                              f.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
+                              f.setInteger(MediaFormat.KEY_BIT_RATE, 192000)
+                              f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 1 shl 16)
+                              val c = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
+                              c.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                              c.start()
+                              enc = c
+                          }
+                          val e = enc ?: continue
+                          val fb = 2 * oc
+                          while (!encInDone) {
+                              if (pcm.isEmpty() && !decDone) break
+                              val i = e.dequeueInputBuffer(0)
+                              if (i < 0) break
+                              val ib = e.getInputBuffer(i)!!
+                              ib.clear()
+                              val cap = ib.remaining() / fb * fb
+                              var put = 0
+                              while (put < cap && pcm.isNotEmpty()) {
+                                  val h = pcm.peekFirst()!!
+                                  val take = minOf(cap - put, h.size - headOff)
+                                  ib.put(h, headOff, take); headOff += take; put += take
+                                  if (headOff >= h.size) { pcm.pollFirst(); headOff = 0 }
+                              }
+                              val pts = frames * 1_000_000L / rate
+                              frames += (put / fb).toLong()
+                              if (put == 0 && decDone) {
+                                  e.queueInputBuffer(i, 0, 0, pts, MediaCodec.BUFFER_FLAG_END_OF_STREAM); encInDone = true
+                              } else e.queueInputBuffer(i, 0, put, pts, 0)
+                          }
+                          while (true) {
+                              val o = e.dequeueOutputBuffer(info, if (encInDone) 5000 else 0)
+                              if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                                  val m = MediaMuxer(out.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+                                  track = m.addTrack(e.outputFormat); m.start(); mux = m
+                              } else if (o >= 0) {
+                                  val ob = e.getOutputBuffer(o)!!
+                                  if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) info.size = 0
+                                  val m = mux
+                                  if (info.size > 0 && m != null) {
+                                      ob.position(info.offset); ob.limit(info.offset + info.size)
+                                      m.writeSampleData(track, ob, info); wrote = true
+                                  }
+                                  e.releaseOutputBuffer(o, false)
+                                  if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) { encDone = true; break }
+                              } else break
+                          }
+                      }
+                      if (!wrote) throw NoAudio()
+                      mux?.stop()
+                  } finally {
+                      runCatching { dec.stop() }; runCatching { dec.release() }
+                      runCatching { enc?.stop() }; runCatching { enc?.release() }
+                      runCatching { mux?.release() }
+                  }
+              }
+
+              /** Audio con más de 2 canales (5.1): se queda con izquierdo y derecho. */
+              private fun downmix(a: ByteArray, ch: Int): ByteArray {
+                  val n = a.size / (2 * ch)
+                  val r = ByteArray(n * 4)
+                  for (f in 0 until n) System.arraycopy(a, f * 2 * ch, r, f * 4, 4)
+                  return r
+              }
+
+              /** Guarda [tmp] en el teléfono. kind = null → Música/Nexora; si no, carpeta de tonos. */
+              fun save(ctx: Context, tmp: File, title: String, ext: String, kind: String?): Uri {
+                  val safe = title.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().take(80).ifEmpty { "Audio" }
+                  val dir = when (kind) {
+                      null -> Environment.DIRECTORY_MUSIC
+                      "alarm" -> Environment.DIRECTORY_ALARMS
+                      "notif" -> Environment.DIRECTORY_NOTIFICATIONS
+                      else -> Environment.DIRECTORY_RINGTONES
+                  } + "/Nexora"
+                  val cv = ContentValues().apply {
+                      put(MediaStore.MediaColumns.DISPLAY_NAME, "$safe.$ext")
+                      put(MediaStore.MediaColumns.MIME_TYPE, if (ext == "mp3") "audio/mpeg" else "audio/mp4")
+                      put(MediaStore.MediaColumns.TITLE, safe)
+                      put(MediaStore.MediaColumns.RELATIVE_PATH, dir)
+                      put(MediaStore.MediaColumns.IS_PENDING, 1)
+                      put(MediaStore.Audio.AudioColumns.IS_MUSIC, if (kind == null) 1 else 0)
+                      if (kind != null) put(when (kind) {
+                          "alarm" -> MediaStore.Audio.AudioColumns.IS_ALARM
+                          "notif" -> MediaStore.Audio.AudioColumns.IS_NOTIFICATION
+                          else -> MediaStore.Audio.AudioColumns.IS_RINGTONE
+                      }, 1)
+                  }
+                  val col = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                  val uri = ctx.contentResolver.insert(col, cv) ?: throw Exception("insert")
+                  try {
+                      ctx.contentResolver.openOutputStream(uri)!!.use { os -> tmp.inputStream().use { it.copyTo(os) } }
+                      ctx.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+                  } catch (e: Exception) {
+                      runCatching { ctx.contentResolver.delete(uri, null, null) }
+                      throw e
+                  }
+                  return uri
+              }
           }
           NXEOF
           cat > app/src/main/java/com/nexora/pro/MusicTime.kt <<'NXEOF'

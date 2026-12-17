@@ -1,5 +1,5 @@
-Versión: 1.9.0
-- 📲 ¡Ya estamos en Google Play!: instala la versión oficial de Nexora Pro, gratis y sin anuncios
-- 💾 Guarda tu copia antes de pasar: tus playlists, favoritos y ajustes se quedan contigo
-- 🛡️ Verificada por Google: se actualiza sola desde Play Store
-- 🎄 El Modo Navidad sigue activo hasta el 6 de enero
+Versión: 1.9.1
+- ✂️ Cortador de tonos: elige el pedazo exacto de la canción para tu tono, alarma o notificación
+- 🎵 Video a audio: convierte cualquier video del teléfono en canción
+- 💬 Subtítulos: carga archivos .srt en tus videos, con tamaño, color y sincronización
+- 🔒 Carpeta privada: esconde canciones y videos con PIN o huella
