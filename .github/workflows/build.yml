@@ -1012,6 +1012,16 @@ jobs:
                       else @Suppress("DEPRECATION") (packageManager.getInstallerPackageName(packageName) ?: "")
                   }.getOrDefault("")
 
+                  /** Abre la ficha de Nexora directo en la app de Play Store (para calificar). */
+                  @JavascriptInterface
+                  fun openStore() = runOnUiThread {
+                      val web = "https://play.google.com/store/apps/details?id=" + packageName
+                      runCatching {
+                          startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageName))
+                              .setPackage("com.android.vending").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                      }.onFailure { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(web))) } }
+                  }
+
                   /** Ventana oficial de Google Play para calificar; si no aparece y se pidió desde Ajustes, abre la ficha. */
                   @JavascriptInterface
                   fun askReview(fromSettings: Boolean) = runOnUiThread {

@@ -2467,7 +2467,7 @@ function rateGo(){
   const rv=store.get('rv',null)||{first:Date.now(),opens:0,done:0}; rv.rated=Date.now(); store.set('rv',rv);
   rateClose();
   const store_='https://play.google.com/store/apps/details?id=com.nexora.pro';
-  if(native('installer')==='com.android.vending') native('askReview', true); else native('openUrl', store_);
+  if(NATIVE && window.Nexora && Nexora.openStore) native('openStore'); else native('openUrl', store_);
 }
 $('rateBox').addEventListener('click', e=>{ const b=e.target.closest('[data-rate]'); if(!b){ if(e.target.id==='rateBox') rateClose(); return; } if(b.dataset.rate==='go') rateGo(); else rateClose(); });
 { const rv=store.get('rv',null)||{first:Date.now(),opens:0,done:0}; rv.opens++; store.set('rv',rv); }
